@@ -1,0 +1,2444 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GateEasy — GATE ECE Lecture Portal</title>
+    <style>
+        /* =====================================================================
+           1. DESIGN TOKENS & THEME VARIABLES (LIGHT & DARK MODE)
+           ===================================================================== */
+        :root {
+            --bg-body: #f8fafc;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f1f5f9;
+            --bg-hover: #e2e8f0;
+            --border-color: #e2e8f0;
+            --border-strong: #cbd5e1;
+
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+
+            --accent: #4f46e5;
+            --accent-hover: #4338ca;
+            --accent-soft: #eef2ff;
+            --accent-text: #4338ca;
+
+            --success: #059669;
+            --success-soft: #ecfdf5;
+            --success-border: #a7f3d0;
+
+            --warning: #d97706;
+            --warning-soft: #fffbeb;
+            --warning-border: #fde68a;
+
+            --danger: #dc2626;
+            --danger-soft: #fef2f2;
+            --danger-border: #fecaca;
+
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 12px 30px rgba(15, 23, 42, 0.12);
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            --radius-full: 9999px;
+
+            --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #090d16;
+            --bg-surface: #111827;
+            --bg-subtle: #1e293b;
+            --bg-hover: #334155;
+            --border-color: #1f2937;
+            --border-strong: #374151;
+
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+
+            --accent: #6366f1;
+            --accent-hover: #818cf8;
+            --accent-soft: rgba(99, 102, 241, 0.16);
+            --accent-text: #a5b4fc;
+
+            --success: #10b981;
+            --success-soft: rgba(16, 185, 129, 0.15);
+            --success-border: rgba(16, 185, 129, 0.35);
+
+            --warning: #f59e0b;
+            --warning-soft: rgba(245, 158, 11, 0.15);
+            --warning-border: rgba(245, 158, 11, 0.35);
+
+            --danger: #f87171;
+            --danger-soft: rgba(239, 68, 68, 0.15);
+            --danger-border: rgba(239, 68, 68, 0.35);
+
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 12px 30px rgba(0, 0, 0, 0.55);
+        }
+
+        /* =====================================================================
+           2. RESET & BASE STYLES
+           ===================================================================== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--font-sans);
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
+            color: inherit;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        /* =====================================================================
+           3. HEADER & NAVIGATION
+           ===================================================================== */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            min-height: 68px;
+            padding: 10px 0;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            background: var(--accent);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.28);
+        }
+
+        .brand-title {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+        }
+
+        .brand-title span {
+            color: var(--accent);
+        }
+
+        .brand-subtitle {
+            margin: 2px 0 0;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .nav-tabs {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-subtle);
+            padding: 4px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .nav-tab {
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            padding: 8px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .nav-tab:hover {
+            color: var(--text-primary);
+            background: var(--bg-hover);
+        }
+
+        .nav-tab.active {
+            background: var(--bg-surface);
+            color: var(--accent-text);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .badge-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 6px;
+            border-radius: var(--radius-full);
+            background: var(--accent);
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .date-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: var(--radius-full);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.1s ease;
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-hover);
+        }
+
+        /* =====================================================================
+           4. BUTTONS, CARDS & FORM ELEMENTS
+           ===================================================================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 9px 16px;
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            font-weight: 600;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-decoration: none;
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            border-color: var(--border-color);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--bg-hover);
+        }
+
+        .btn-success {
+            background: var(--success-soft);
+            color: var(--success);
+            border-color: var(--success-border);
+        }
+
+        .btn-danger {
+            background: var(--danger-soft);
+            color: var(--danger);
+            border-color: var(--danger-border);
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            border-radius: var(--radius-sm);
+        }
+
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-strong);
+            background: var(--bg-body);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 84px;
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .tag-accent {
+            background: var(--accent-soft);
+            color: var(--accent-text);
+        }
+
+        .tag-neutral {
+            background: var(--bg-subtle);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .tag-success {
+            background: var(--success-soft);
+            color: var(--success);
+            border: 1px solid var(--success-border);
+        }
+
+        .tag-warning {
+            background: var(--warning-soft);
+            color: var(--warning);
+            border: 1px solid var(--warning-border);
+        }
+
+        /* =====================================================================
+           5. MAIN LAYOUT & VIEWS
+           ===================================================================== */
+        .main-content {
+            flex: 1;
+            padding: 24px 0 40px;
+        }
+
+        /* --- OFF-DAY LOCKOUT VIEW --- */
+        .lockout-card {
+            max-width: 660px;
+            margin: 28px auto;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+        }
+
+        .lockout-banner {
+            background: linear-gradient(135deg, #4f46e5 0%, #312e81 100%);
+            color: #ffffff;
+            padding: 36px 24px;
+        }
+
+        .lockout-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 16px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.16);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lockout-badge {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: var(--radius-full);
+            background: rgba(251, 191, 36, 0.2);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            color: #fde68a;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 14px;
+        }
+
+        .lockout-title {
+            margin: 0;
+            font-size: 1.75rem;
+            font-weight: 800;
+            line-height: 1.25;
+        }
+
+        .lockout-dates {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin: 22px 0;
+            text-align: left;
+        }
+
+        .lockout-date-box {
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+        }
+
+        .lockout-date-box.resume {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+        }
+
+        .lockout-date-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        .lockout-date-value {
+            font-size: 0.98rem;
+            font-weight: 700;
+            margin-top: 4px;
+            color: var(--text-primary);
+        }
+
+        /* --- TODAY'S CLASSES TWO-COLUMN LAYOUT --- */
+        .portal-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+            gap: 24px;
+            align-items: start;
+        }
+
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%; /* 16:9 Aspect Ratio */
+            background: #020617;
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        .player-header-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .player-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .player-title {
+            margin: 0;
+            font-size: 1.3rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .player-notes {
+            margin: 14px 0 0;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+        }
+
+        .player-nav-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* --- PLAYLIST SIDEBAR --- */
+        .playlist-header {
+            padding: 18px 20px;
+            background: var(--bg-subtle);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .playlist-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .playlist-title {
+            margin: 0;
+            font-size: 1.08rem;
+            font-weight: 700;
+        }
+
+        .playlist-date {
+            margin: 3px 0 0;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--accent-text);
+        }
+
+        .progress-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 14px 0 6px;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: var(--border-color);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: var(--radius-full);
+            transition: width 0.25s ease;
+        }
+
+        .link-btn {
+            background: none;
+            border: none;
+            padding: 0;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .link-btn:hover {
+            color: var(--danger);
+            text-decoration: underline;
+        }
+
+        .playlist-items {
+            max-height: 560px;
+            overflow-y: auto;
+        }
+
+        .playlist-item {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--border-color);
+            border-left: 4px solid transparent;
+            padding: 14px 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .playlist-item:last-child {
+            border-bottom: none;
+        }
+
+        .playlist-item:hover {
+            background: var(--bg-subtle);
+        }
+
+        .playlist-item.active {
+            background: var(--accent-soft);
+            border-left-color: var(--accent);
+        }
+
+        .item-index {
+            width: 26px;
+            height: 26px;
+            border-radius: var(--radius-full);
+            background: var(--bg-subtle);
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .playlist-item.active .item-index {
+            background: var(--accent);
+            color: #ffffff;
+        }
+
+        .playlist-item.completed .item-index {
+            background: var(--success-soft);
+            color: var(--success);
+            border: 1px solid var(--success-border);
+        }
+
+        .item-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0 0 4px;
+            line-height: 1.35;
+        }
+
+        .item-meta {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        /* --- QUICK ADD DOUBT CARD --- */
+        .quick-doubt-card {
+            margin-top: 20px;
+        }
+
+        .quick-doubt-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 140px;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        /* --- SUBJECT-WISE VIEW --- */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .section-title {
+            margin: 0;
+            font-size: 1.4rem;
+            font-weight: 800;
+        }
+
+        .search-box {
+            position: relative;
+            width: 100%;
+            max-width: 340px;
+        }
+
+        .search-box input {
+            padding-left: 36px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .subject-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 22px;
+        }
+
+        .subject-pill {
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface);
+            color: var(--text-secondary);
+            padding: 7px 13px;
+            border-radius: var(--radius-full);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .subject-pill:hover {
+            border-color: var(--accent);
+            color: var(--accent-text);
+        }
+
+        .subject-pill.active {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+
+        .pill-count {
+            font-size: 0.72rem;
+            padding: 1px 6px;
+            border-radius: var(--radius-full);
+            background: var(--bg-subtle);
+            color: var(--text-secondary);
+        }
+
+        .subject-pill.active .pill-count {
+            background: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+        }
+
+        .lecture-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
+        }
+
+        .lecture-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 18px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+
+        .lecture-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--accent);
+        }
+
+        .lecture-card.playing {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent-soft);
+        }
+
+        .lecture-card-title {
+            margin: 10px 0 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            line-height: 1.35;
+        }
+
+        .lecture-card-notes {
+            margin: 0 0 16px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .lecture-card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* --- MY DOUBTS HUB --- */
+        .doubts-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding: 16px 20px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+        }
+
+        .doubts-export-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sync-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: var(--radius-full);
+            background: var(--success-soft);
+            color: var(--success);
+            border: 1px solid var(--success-border);
+        }
+
+        .doubts-layout {
+            display: grid;
+            grid-template-columns: minmax(290px, 360px) minmax(0, 1fr);
+            gap: 24px;
+            align-items: start;
+        }
+
+        .doubts-filters {
+            display: grid;
+            grid-template-columns: 1fr 160px 140px;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .doubt-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .doubt-card {
+            padding: 18px 20px;
+        }
+
+        .doubt-card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .doubt-text {
+            margin: 0 0 12px;
+            font-size: 0.96rem;
+            font-weight: 500;
+            white-space: pre-wrap;
+        }
+
+        .doubt-solution-box {
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: var(--radius-md);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+        }
+
+        .doubt-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+
+        /* =====================================================================
+           6. FOOTER & DATE PREVIEW BAR
+           ===================================================================== */
+        .site-footer {
+            background: var(--bg-surface);
+            border-top: 1px solid var(--border-color);
+            padding: 16px 0;
+            margin-top: auto;
+        }
+
+        .preview-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            margin-bottom: 12px;
+        }
+
+        .preview-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .preview-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .preview-btn {
+            border: 1px solid var(--border-strong);
+            background: var(--bg-surface);
+            color: var(--text-secondary);
+            padding: 5px 11px;
+            border-radius: var(--radius-sm);
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .preview-btn.active {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+
+        .footer-bottom {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        /* =====================================================================
+           7. TOAST NOTIFICATION
+           ===================================================================== */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 100;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 12px 18px;
+            border-radius: var(--radius-md);
+            font-size: 0.86rem;
+            font-weight: 600;
+            box-shadow: var(--shadow-lg);
+            opacity: 0;
+            transform: translateY(12px);
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        [data-theme="dark"] .toast {
+            background: #f8fafc;
+            color: #0f172a;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* =====================================================================
+           8. RESPONSIVE BREAKPOINTS
+           ===================================================================== */
+        @media (max-width: 960px) {
+            .portal-grid,
+            .doubts-layout {
+                grid-template-columns: 1fr;
+            }
+            .date-pill {
+                display: none;
+            }
+        }
+
+        @media (max-width: 680px) {
+            .header-inner {
+                justify-content: space-between;
+            }
+            .nav-tabs {
+                order: 3;
+                width: 100%;
+                justify-content: space-between;
+            }
+            .nav-tab {
+                flex: 1;
+                justify-content: center;
+                padding: 8px 8px;
+                font-size: 0.8rem;
+            }
+            .quick-doubt-grid,
+            .doubts-filters,
+            .lockout-dates {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =====================================================================
+         HEADER & NAVIGATION
+         ===================================================================== -->
+    <header class="site-header">
+        <div class="container header-inner">
+            <div class="brand">
+                <div class="brand-logo" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                        <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">Gate<span>Easy</span></h1>
+                    <p class="brand-subtitle">GATE ECE Lecture Portal</p>
+                </div>
+            </div>
+
+            <nav class="nav-tabs" aria-label="Primary Navigation">
+                <button type="button" class="nav-tab active" data-tab="today">Today's Classes</button>
+                <button type="button" class="nav-tab" data-tab="subjects">Subject-Wise</button>
+                <button type="button" class="nav-tab" data-tab="doubts">
+                    My Doubts
+                    <span id="nav-doubts-badge" class="badge-count">0</span>
+                </button>
+            </nav>
+
+            <div class="header-actions">
+                <div class="date-pill" id="header-date-pill">Loading date...</div>
+                <button type="button" id="theme-toggle-btn" class="icon-btn" aria-label="Toggle Light/Dark Mode" title="Toggle Light / Dark Mode">
+                    <svg id="icon-sun" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                        <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                    </svg>
+                    <svg id="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         MAIN CONTENT
+         ===================================================================== -->
+    <main class="main-content">
+        <div class="container">
+
+            <!-- ===============================================================
+                 VIEW 0: OFF-DAY LOCKOUT SCREEN (Sundays & Dec 21–23)
+                 =============================================================== -->
+            <section id="view-lockout" class="hidden">
+                <div class="card lockout-card">
+                    <div class="lockout-banner">
+                        <div class="lockout-icon" aria-hidden="true">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fde68a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                        </div>
+                        <span id="lockout-reason-badge" class="lockout-badge">Scheduled Break</span>
+                        <h2 class="lockout-title">No class today due to upcoming PSU exams</h2>
+                    </div>
+                    <div class="card-body">
+                        <p style="margin: 0; color: var(--text-secondary); font-size: 0.98rem;">
+                            Lectures are paused today so you can revise your short notes, practice previous year questions, and prepare calmly for your upcoming PSU exams.
+                        </p>
+
+                        <div class="lockout-dates">
+                            <div class="lockout-date-box">
+                                <div class="lockout-date-label">Active Date</div>
+                                <div id="lockout-current-date" class="lockout-date-value">--</div>
+                            </div>
+                            <div class="lockout-date-box resume">
+                                <div class="lockout-date-label">Classes Resume On</div>
+                                <div id="lockout-resume-date" class="lockout-date-value">--</div>
+                            </div>
+                        </div>
+
+                        <p style="margin: 0 0 18px; font-size: 0.84rem; color: var(--text-muted);">
+                            Schedule policy: Classes are off on all <strong>Sundays</strong> and from <strong>21 Dec to 23 Dec</strong>.
+                        </p>
+
+                        <button type="button" id="lockout-open-doubts-btn" class="btn btn-primary">
+                            Open My Doubts &amp; Export Notes
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===============================================================
+                 VIEW 1: TODAY'S CLASSES
+                 =============================================================== -->
+            <section id="view-today" class="hidden">
+                <div class="portal-grid">
+                    <!-- Left: Vimeo Player + Quick Add Doubt -->
+                    <div>
+                        <div class="card">
+                            <div class="video-wrapper">
+                                <iframe id="today-vimeo-iframe" src="" allow="autoplay; fullscreen; picture-in-picture; clipboard-write" allowfullscreen title="GateEasy Today's Class Player"></iframe>
+                            </div>
+                            <div class="card-body">
+                                <div class="player-header-row">
+                                    <div>
+                                        <div class="player-meta">
+                                            <span id="today-active-subject" class="tag tag-accent">Subject</span>
+                                            <span id="today-active-duration" class="tag tag-neutral">00:00</span>
+                                            <span id="today-active-counter" style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Class 1 of 4</span>
+                                        </div>
+                                        <h2 id="today-active-title" class="player-title">Select a class</h2>
+                                    </div>
+                                    <button type="button" id="today-complete-btn" class="btn btn-primary">Mark as Completed</button>
+                                </div>
+
+                                <p id="today-active-notes" class="player-notes"></p>
+
+                                <div class="player-nav-row">
+                                    <button type="button" id="today-prev-btn" class="btn btn-secondary">&larr; Previous Class</button>
+                                    <button type="button" id="today-next-btn" class="btn btn-primary">Next Class &rarr;</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Add Doubt Card -->
+                        <div class="card quick-doubt-card">
+                            <div class="card-body">
+                                <h3 style="margin: 0 0 4px; font-size: 1.05rem;">Quick Add Doubt</h3>
+                                <p style="margin: 0 0 14px; font-size: 0.82rem; color: var(--text-muted);">
+                                    Save a doubt directly from this lecture. It will appear in <strong>My Doubts</strong> and sync to your linked document file.
+                                </p>
+                                <form id="today-quick-doubt-form">
+                                    <div class="quick-doubt-grid">
+                                        <div>
+                                            <label class="form-label" for="today-qd-subject">Subject</label>
+                                            <input type="text" id="today-qd-subject" class="form-control" readonly>
+                                        </div>
+                                        <div>
+                                            <label class="form-label" for="today-qd-lecture">Lecture</label>
+                                            <input type="text" id="today-qd-lecture" class="form-control" readonly>
+                                        </div>
+                                        <div>
+                                            <label class="form-label" for="today-qd-time">Timestamp (Opt.)</label>
+                                            <input type="text" id="today-qd-time" class="form-control" placeholder="e.g. 12:40">
+                                        </div>
+                                    </div>
+                                    <div style="margin-bottom: 12px;">
+                                        <label class="form-label" for="today-qd-text">Your Doubt</label>
+                                        <textarea id="today-qd-text" class="form-control" placeholder="Type your question or concept to revise later..." required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Save Doubt</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Today's Classes Sidebar -->
+                    <aside class="card">
+                        <div class="playlist-header">
+                            <div class="playlist-top">
+                                <div>
+                                    <h3 class="playlist-title">Today's Classes</h3>
+                                    <p id="today-sidebar-date" class="playlist-date">--</p>
+                                </div>
+                                <span id="today-class-count" class="tag tag-neutral">0 classes</span>
+                            </div>
+
+                            <div class="progress-meta">
+                                <span>Daily Progress: <strong id="today-progress-text">0%</strong></span>
+                                <button type="button" id="today-reset-progress-btn" class="link-btn">Reset Progress</button>
+                            </div>
+                            <div class="progress-track">
+                                <div id="today-progress-bar" class="progress-fill" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                        <div id="today-playlist-items" class="playlist-items"></div>
+                    </aside>
+                </div>
+            </section>
+
+            <!-- ===============================================================
+                 VIEW 2: SUBJECT-WISE LECTURE BROWSER
+                 =============================================================== -->
+            <section id="view-subjects" class="hidden">
+                <!-- Shared Player Section for Subject-Wise -->
+                <div id="subject-player-section" class="hidden" style="margin-bottom: 28px;">
+                    <div class="card">
+                        <div class="video-wrapper">
+                            <iframe id="subject-vimeo-iframe" src="" allow="autoplay; fullscreen; picture-in-picture; clipboard-write" allowfullscreen title="GateEasy Subject-Wise Player"></iframe>
+                        </div>
+                        <div class="card-body">
+                            <div class="player-header-row">
+                                <div>
+                                    <div class="player-meta">
+                                        <span id="subject-active-subject" class="tag tag-accent">Subject</span>
+                                        <span id="subject-active-duration" class="tag tag-neutral">00:00</span>
+                                        <span id="subject-active-counter" style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Lecture 1 of 1</span>
+                                    </div>
+                                    <h2 id="subject-active-title" class="player-title">Lecture Title</h2>
+                                </div>
+                                <button type="button" id="subject-complete-btn" class="btn btn-primary">Mark as Completed</button>
+                            </div>
+
+                            <p id="subject-active-notes" class="player-notes"></p>
+
+                            <div class="player-nav-row">
+                                <button type="button" id="subject-prev-btn" class="btn btn-secondary">&larr; Previous in List</button>
+                                <button type="button" id="subject-next-btn" class="btn btn-primary">Next in List &rarr;</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Add Doubt Card for Subject-Wise -->
+                    <div class="card quick-doubt-card">
+                        <div class="card-body">
+                            <h3 style="margin: 0 0 4px; font-size: 1.05rem;">Quick Add Doubt</h3>
+                            <p style="margin: 0 0 14px; font-size: 0.82rem; color: var(--text-muted);">
+                                Save a doubt for this subject lecture to your doubts document.
+                            </p>
+                            <form id="subject-quick-doubt-form">
+                                <div class="quick-doubt-grid">
+                                    <div>
+                                        <label class="form-label" for="subject-qd-subject">Subject</label>
+                                        <input type="text" id="subject-qd-subject" class="form-control" readonly>
+                                    </div>
+                                    <div>
+                                        <label class="form-label" for="subject-qd-lecture">Lecture</label>
+                                        <input type="text" id="subject-qd-lecture" class="form-control" readonly>
+                                    </div>
+                                    <div>
+                                        <label class="form-label" for="subject-qd-time">Timestamp (Opt.)</label>
+                                        <input type="text" id="subject-qd-time" class="form-control" placeholder="e.g. 08:15">
+                                    </div>
+                                </div>
+                                <div style="margin-bottom: 12px;">
+                                    <label class="form-label" for="subject-qd-text">Your Doubt</label>
+                                    <textarea id="subject-qd-text" class="form-control" placeholder="Type your question or concept to revise later..." required></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Save Doubt</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Header & Search -->
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">Subject-Wise Lectures</h2>
+                        <p style="margin: 4px 0 0; font-size: 0.86rem; color: var(--text-muted);">
+                            Browse all 10 GATE ECE subjects and watch any lecture on demand.
+                        </p>
+                    </div>
+                    <div class="search-box">
+                        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                        <input type="search" id="subject-search-input" class="form-control" placeholder="Search lectures by title or topic...">
+                    </div>
+                </div>
+
+                <!-- Subject Filter Pills -->
+                <div id="subject-pills-container" class="subject-pills"></div>
+
+                <!-- Filtered Lecture Cards Grid -->
+                <div id="subject-lectures-grid" class="lecture-grid"></div>
+            </section>
+
+            <!-- ===============================================================
+                 VIEW 3: MY DOUBTS HUB & DOCUMENT EXPORT
+                 =============================================================== -->
+            <section id="view-doubts" class="hidden">
+                <!-- Top Export & Auto-Save Toolbar -->
+                <div class="doubts-toolbar">
+                    <div>
+                        <h2 class="section-title" style="font-size: 1.3rem;">My Doubts &amp; Revision Document</h2>
+                        <p style="margin: 3px 0 0; font-size: 0.82rem; color: var(--text-muted);">
+                            All doubts are saved in your browser and can be exported or auto-synced to a document file.
+                        </p>
+                    </div>
+                    <div class="doubts-export-actions">
+                        <span id="file-sync-badge" class="sync-indicator hidden">Synced to file</span>
+                        <button type="button" id="link-file-btn" class="btn btn-secondary btn-sm">Link Local Document File</button>
+                        <button type="button" id="download-doc-btn" class="btn btn-primary btn-sm">Download Document (.doc)</button>
+                        <button type="button" id="download-txt-btn" class="btn btn-secondary btn-sm">Download Text (.txt)</button>
+                    </div>
+                </div>
+
+                <div class="doubts-layout">
+                    <!-- Left: Manual Add Doubt Form -->
+                    <div class="card">
+                        <div class="card-body">
+                            <h3 style="margin: 0 0 14px; font-size: 1.05rem;">Add New Doubt</h3>
+                            <form id="manual-doubt-form">
+                                <div style="margin-bottom: 12px;">
+                                    <label class="form-label" for="manual-doubt-subject">Subject</label>
+                                    <select id="manual-doubt-subject" class="form-control" required></select>
+                                </div>
+                                <div style="margin-bottom: 12px;">
+                                    <label class="form-label" for="manual-doubt-lecture">Lecture / Topic (Optional)</label>
+                                    <input type="text" id="manual-doubt-lecture" class="form-control" placeholder="e.g. Bode Plot Phase Margin">
+                                </div>
+                                <div style="margin-bottom: 12px;">
+                                    <label class="form-label" for="manual-doubt-time">Video Timestamp (Optional)</label>
+                                    <input type="text" id="manual-doubt-time" class="form-control" placeholder="e.g. 24:15">
+                                </div>
+                                <div style="margin-bottom: 14px;">
+                                    <label class="form-label" for="manual-doubt-text">Doubt Description</label>
+                                    <textarea id="manual-doubt-text" class="form-control" placeholder="Write your doubt clearly for later reference..." required></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="width: 100%;">Add Doubt</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Right: Doubts Filter & List -->
+                    <div>
+                        <div class="doubts-filters">
+                            <input type="search" id="doubts-search-input" class="form-control" placeholder="Search doubts or solutions...">
+                            <select id="doubts-filter-subject" class="form-control">
+                                <option value="ALL">All Subjects</option>
+                            </select>
+                            <select id="doubts-filter-status" class="form-control">
+                                <option value="ALL">All Status</option>
+                                <option value="pending">Pending</option>
+                                <option value="resolved">Resolved</option>
+                            </select>
+                        </div>
+
+                        <div id="doubts-list-container" class="doubt-list"></div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         FOOTER & DATE PREVIEW BAR
+         ===================================================================== -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="preview-bar">
+                <div class="preview-label">
+                    <span class="tag tag-accent">Date Preview</span>
+                    <span>Test off-day lockout rules:</span>
+                </div>
+                <div class="preview-buttons">
+                    <button type="button" class="preview-btn active" data-preview="live">Live Date</button>
+                    <button type="button" class="preview-btn" data-preview="regular">Regular Day</button>
+                    <button type="button" class="preview-btn" data-preview="sunday">Sunday</button>
+                    <button type="button" class="preview-btn" data-preview="dec21">Dec 21–23</button>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>&copy; <span id="footer-year"></span> <strong>GateEasy</strong> — Free GATE ECE Lecture Portal</span>
+                <span>Hosted via GitHub &amp; Netlify &bull; Videos via Vimeo</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- =====================================================================
+         APPLICATION SCRIPT
+         ===================================================================== -->
+    <script>
+        /* =====================================================================
+           1. EASY-TO-EDIT DATA CONFIGURATION
+              - Replace `vimeoId` with your own Vimeo video ID (the number at
+                the end of https://vimeo.com/XXXXXXXXX).
+              - Set `isToday: true` on lectures you want shown in "Today's Classes".
+           ===================================================================== */
+        const SUBJECTS = [
+            "Network Theory",
+            "Signals & Systems",
+            "Digital Electronics",
+            "Electronic Devices (EDC)",
+            "Analog Circuits",
+            "Control Systems",
+            "Communication Systems",
+            "Electromagnetics (EMFT)",
+            "Engineering Mathematics",
+            "General Aptitude"
+        ];
+
+        const LECTURES = [
+            // --- TODAY'S CLASSES (isToday: true) ---
+            {
+                id: "nt-01",
+                subject: "Network Theory",
+                title: "Thevenin & Norton Equivalent Circuits with Dependent Sources",
+                duration: "44:20",
+                vimeoId: "76979871", // Replace with your Vimeo video ID
+                isToday: true,
+                notes: "Step-by-step GATE ECE problem solving for circuits with dependent sources, test-source method, and maximum power transfer theorem."
+            },
+            {
+                id: "ss-01",
+                subject: "Signals & Systems",
+                title: "Fourier Transform Properties & LTI System Analysis",
+                duration: "51:15",
+                vimeoId: "148751763", // Replace with your Vimeo video ID
+                isToday: true,
+                notes: "Duality, time/frequency shifting, convolution property, and Parseval's energy theorem with GATE & PSU PYQs."
+            },
+            {
+                id: "de-01",
+                subject: "Digital Electronics",
+                title: "K-Map Minimization, Prime Implicants & Don't-Care Conditions",
+                duration: "39:45",
+                vimeoId: "1084537", // Replace with your Vimeo video ID
+                isToday: true,
+                notes: "Essential prime implicants, SOP/POS canonical forms, and NAND/NOR universal gate implementation tricks."
+            },
+            {
+                id: "em-01",
+                subject: "Engineering Mathematics",
+                title: "Eigenvalues, Eigenvectors & Cayley-Hamilton Theorem",
+                duration: "46:10",
+                vimeoId: "76979871", // Replace with your Vimeo video ID
+                isToday: true,
+                notes: "High-weightage linear algebra shortcuts for finding matrix powers, determinant, and trace relations."
+            },
+
+            // --- ADDITIONAL SUBJECT-WISE LECTURES (isToday: false) ---
+            {
+                id: "nt-02",
+                subject: "Network Theory",
+                title: "Transient Analysis: First-Order RL & RC Circuits",
+                duration: "48:30",
+                vimeoId: "148751763", // Replace with your Vimeo video ID
+                isToday: false,
+                notes: "Initial and final value conditions, time constant calculation, and Laplace domain circuit modeling."
+            },
+            {
+                id: "ss-02",
+                subject: "Signals & Systems",
+                title: "Z-Transform: ROC Properties & Inverse Z-Transform",
+                duration: "42:10",
+                vimeoId: "1084537", // Replace with your Vimeo video ID
+                isToday: false,
+                notes: "Causality and stability conditions from Region of Convergence (ROC) for discrete-time LTI systems."
+            },
+            {
+                id: "de-02",
+                subject: "Digital Electronics",
+                title: "Synchronous & Asynchronous Counters using JK/T Flip-Flops",
+                duration: "45:00",
+                vimeoId: "76979871", // Replace with your Vimeo video ID
+                isToday: false,
+                notes: "Modulus calculation, ripple counter propagation delay, and state diagram design for GATE numericals."
+            },
+            {
+                id: "edc-01",
+                subject: "Electronic Devices (EDC)",
+                title: "PN Junction Diode: Depletion Width & Built-in Potential",
+                duration: "50:25",
+                vimeoId: "148751763", // Replace with your Vimeo video ID
+                isToday: false,
+                notes: "Energy band diagrams, mass-action law, Einstein relation, and junction capacitance under reverse bias."
+            },
+            {
+                id: "edc-02",
+                subject: "Electronic Devices (EDC)",
+                title: "MOSFET Physics: Threshold Voltage & Channel Length Modulation",
+                duration: "53:40",
+                vimeoId: "1084537", // Replace with your Vimeo video ID
+                isToday: false,
+                notes: "MOS capacitor C-V characteristics, pinch-off condition, and saturation drain current equations."
+            },
+            {
+                id: "ac-01",
+                subject: "Analog Circuits",
+                title: "Op-Amp Applications: Inverting, Non-Inverting & Integrator",
+                duration: "47:15",
+                vimeoId: "76979871", // Replace with your Vimeo video ID
+                isToday: false,
+                notes: "Virtual ground concept, slew rate limitations, CMRR, and precision rectifier analysis."
+            },
+            {
+                id: "cs-01",
+                subject: "Control Systems",
+                title: "Routh-Hurwitz Criterion & Root Locus Construction Rules",
+                duration: "49:50",
+                vimeoId: "148751763", // Replace with your Vimeo video ID
+                isToday: false,
+                notes: "Finding stability range of gain K, breakaway points, and angle of departure/arrival."
+            },
+            {
+                id: "cm-01",
+                subject: "Communication Systems",
+                title: "AM, DSB-SC & SSB Modulation: Power & Bandwidth Efficiency",
+                duration: "43:20",
+                vimeoId: "1084537", // Replace with your Vimeo video ID
+                isToday: false,
+                notes: "Modulation index, envelope detector design, and Hilbert transform representation of SSB signals."
+            },
+            {
+                id: "emft-01",
+                subject: "Electromagnetics (EMFT)",
+                title: "Transmission Lines: VSWR, Reflection Coefficient & Smith Chart",
+                duration: "52:05",
+                vimeoId: "76979871", // Replace with your Vimeo video ID
+                isToday: false,
+                notes: "Quarter-wave transformer impedance matching, lossless line input impedance, and stub matching."
+            },
+            {
+                id: "ga-01",
+                subject: "General Aptitude",
+                title: "Quantitative Aptitude: Permutations, Probability & Data Interpretation",
+                duration: "36:40",
+                vimeoId: "148751763", // Replace with your Vimeo video ID
+                isToday: false,
+                notes: "Fast calculation techniques for scoring 15/15 in GATE General Aptitude."
+            }
+        ];
+
+        /* =====================================================================
+           2. STATE & LOCALSTORAGE KEYS
+           ===================================================================== */
+        const STORAGE_KEYS = {
+            theme: "gateeasy_theme_v2",
+            completed: "gateeasy_completed_v2",
+            doubts: "gateeasy_doubts_v2"
+        };
+
+        const state = {
+            activeTab: "today",          // "today" | "subjects" | "doubts"
+            previewMode: "live",         // "live" | "regular" | "sunday" | "dec21"
+            todayActiveIndex: 0,
+            subjectFilter: "ALL",
+            subjectSearch: "",
+            subjectActiveId: null,
+            doubtsFilterSubject: "ALL",
+            doubtsFilterStatus: "ALL",
+            doubtsSearch: "",
+            completedIds: loadJSON(STORAGE_KEYS.completed, []),
+            doubts: loadJSON(STORAGE_KEYS.doubts, []),
+            linkedFileHandle: null,      // FileSystemFileHandle for auto-save
+            linkedFileType: "doc"        // "doc" | "txt"
+        };
+
+        function loadJSON(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function saveJSON(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+            } catch (e) {
+                console.warn("Storage save failed:", e);
+            }
+        }
+
+        /* =====================================================================
+           3. DATE & OFF-DAY LOCKOUT LOGIC (Sundays & Dec 21–23)
+           ===================================================================== */
+        function getActiveDate() {
+            const now = new Date();
+            const year = now.getFullYear();
+            switch (state.previewMode) {
+                case "regular":
+                    return new Date(2026, 11, 18, 10, 0, 0); // Friday, Dec 18, 2026
+                case "sunday": {
+                    const d = new Date(now);
+                    d.setDate(d.getDate() + ((7 - d.getDay()) % 7));
+                    return d;
+                }
+                case "dec21":
+                    return new Date(year, 11, 21, 10, 0, 0); // Dec 21
+                case "live":
+                default:
+                    return now;
+            }
+        }
+
+        function getOffDayInfo(date) {
+            const isSunday = date.getDay() === 0;
+            const isPsuBreak = date.getMonth() === 11 && date.getDate() >= 21 && date.getDate() <= 23;
+            if (isPsuBreak && isSunday) return { isOff: true, label: "Sunday Off & PSU Exam Break (Dec 21–23)" };
+            if (isPsuBreak) return { isOff: true, label: "PSU Exam Break: Dec 21–23" };
+            if (isSunday) return { isOff: true, label: "Sunday Off" };
+            return { isOff: false, label: "" };
+        }
+
+        function getNextResumeDate(fromDate) {
+            const next = new Date(fromDate);
+            next.setDate(next.getDate() + 1);
+            while (getOffDayInfo(next).isOff) {
+                next.setDate(next.getDate() + 1);
+            }
+            return next;
+        }
+
+        function formatDate(date) {
+            return date.toLocaleDateString("en-IN", {
+                weekday: "long",
+                day: "numeric",
+                month: "short",
+                year: "numeric"
+            });
+        }
+
+        /* =====================================================================
+           4. HELPER UTILITIES
+           ===================================================================== */
+        let toastTimer = null;
+        function showToast(message) {
+            const el = document.getElementById("toast");
+            el.textContent = message;
+            el.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+        }
+
+        function escapeHTML(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function getTodayLectures() {
+            return LECTURES.filter(l => l.isToday);
+        }
+
+        function getFilteredSubjectLectures() {
+            const q = state.subjectSearch.trim().toLowerCase();
+            return LECTURES.filter(l => {
+                const matchSubject = state.subjectFilter === "ALL" || l.subject === state.subjectFilter;
+                const matchSearch = !q ||
+                    l.title.toLowerCase().includes(q) ||
+                    l.subject.toLowerCase().includes(q) ||
+                    (l.notes && l.notes.toLowerCase().includes(q));
+                return matchSubject && matchSearch;
+            });
+        }
+
+        /* =====================================================================
+           5. MAIN RENDER ORCHESTRATOR
+           ===================================================================== */
+        function renderApp() {
+            const activeDate = getActiveDate();
+            const formatted = formatDate(activeDate);
+            const offInfo = getOffDayInfo(activeDate);
+
+            document.getElementById("header-date-pill").textContent = formatted;
+            document.getElementById("today-sidebar-date").textContent = formatted;
+            document.getElementById("nav-doubts-badge").textContent = state.doubts.length;
+
+            // Update active nav tab highlight
+            document.querySelectorAll(".nav-tab").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.tab === state.activeTab);
+            });
+
+            // Update Date Preview buttons
+            document.querySelectorAll(".preview-btn").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.preview === state.previewMode);
+            });
+
+            const viewLockout = document.getElementById("view-lockout");
+            const viewToday = document.getElementById("view-today");
+            const viewSubjects = document.getElementById("view-subjects");
+            const viewDoubts = document.getElementById("view-doubts");
+
+            // Hide all views initially
+            viewLockout.classList.add("hidden");
+            viewToday.classList.add("hidden");
+            viewSubjects.classList.add("hidden");
+            viewDoubts.classList.add("hidden");
+
+            // If user is on My Doubts, always allow access (even on off-days)
+            if (state.activeTab === "doubts") {
+                stopAllVideos();
+                viewDoubts.classList.remove("hidden");
+                renderDoubtsView();
+                return;
+            }
+
+            // If it's an off-day, lock out Today's Classes & Subject-Wise
+            if (offInfo.isOff) {
+                stopAllVideos();
+                viewLockout.classList.remove("hidden");
+                document.getElementById("lockout-reason-badge").textContent = offInfo.label;
+                document.getElementById("lockout-current-date").textContent = formatted;
+                document.getElementById("lockout-resume-date").textContent = formatDate(getNextResumeDate(activeDate));
+                return;
+            }
+
+            // Active class day: show selected lecture tab
+            if (state.activeTab === "today") {
+                document.getElementById("subject-vimeo-iframe").src = "";
+                viewToday.classList.remove("hidden");
+                renderTodayView();
+            } else if (state.activeTab === "subjects") {
+                document.getElementById("today-vimeo-iframe").src = "";
+                viewSubjects.classList.remove("hidden");
+                renderSubjectView();
+            }
+        }
+
+        function stopAllVideos() {
+            document.getElementById("today-vimeo-iframe").src = "";
+            document.getElementById("subject-vimeo-iframe").src = "";
+        }
+
+        /* =====================================================================
+           6. TODAY'S CLASSES RENDERING
+           ===================================================================== */
+        function renderTodayView() {
+            const list = getTodayLectures();
+            if (list.length === 0) return;
+
+            state.todayActiveIndex = Math.max(0, Math.min(state.todayActiveIndex, list.length - 1));
+            const current = list[state.todayActiveIndex];
+
+            // Load Vimeo iframe
+            const iframe = document.getElementById("today-vimeo-iframe");
+            const embedUrl = `https://player.vimeo.com/video/${current.vimeoId}?title=0&byline=0&portrait=0`;
+            if (iframe.src !== embedUrl) iframe.src = embedUrl;
+
+            // Player details
+            document.getElementById("today-active-subject").textContent = current.subject;
+            document.getElementById("today-active-duration").textContent = current.duration;
+            document.getElementById("today-active-counter").textContent = `Class ${state.todayActiveIndex + 1} of ${list.length}`;
+            document.getElementById("today-active-title").textContent = current.title;
+            document.getElementById("today-active-notes").textContent = current.notes;
+
+            // Complete button
+            const isCompleted = state.completedIds.includes(current.id);
+            const completeBtn = document.getElementById("today-complete-btn");
+            completeBtn.textContent = isCompleted ? "✓ Completed" : "Mark as Completed";
+            completeBtn.className = isCompleted ? "btn btn-success" : "btn btn-primary";
+
+            // Prev / Next buttons
+            document.getElementById("today-prev-btn").disabled = state.todayActiveIndex === 0;
+            document.getElementById("today-next-btn").disabled = state.todayActiveIndex === list.length - 1;
+
+            // Pre-fill Quick Add Doubt card
+            document.getElementById("today-qd-subject").value = current.subject;
+            document.getElementById("today-qd-lecture").value = current.title;
+
+            // Sidebar progress
+            const completedCount = list.filter(l => state.completedIds.includes(l.id)).length;
+            const percent = Math.round((completedCount / list.length) * 100);
+            document.getElementById("today-class-count").textContent = `${list.length} classes`;
+            document.getElementById("today-progress-text").textContent = `${completedCount}/${list.length} (${percent}%)`;
+            document.getElementById("today-progress-bar").style.width = `${percent}%`;
+
+            // Sidebar playlist items
+            const container = document.getElementById("today-playlist-items");
+            container.innerHTML = list.map((lec, idx) => {
+                const active = idx === state.todayActiveIndex;
+                const done = state.completedIds.includes(lec.id);
+                return `
+                    <button type="button" class="playlist-item ${active ? "active" : ""} ${done ? "completed" : ""}" data-today-idx="${idx}">
+                        <span class="item-index">${done ? "✓" : idx + 1}</span>
+                        <div>
+                            <p class="item-title">${escapeHTML(lec.title)}</p>
+                            <div class="item-meta">${escapeHTML(lec.subject)} &bull; ${escapeHTML(lec.duration)}</div>
+                        </div>
+                    </button>
+                `;
+            }).join("");
+
+            container.querySelectorAll("[data-today-idx]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    state.todayActiveIndex = parseInt(btn.dataset.todayIdx, 10);
+                    renderTodayView();
+                });
+            });
+        }
+
+        /* =====================================================================
+           7. SUBJECT-WISE RENDERING
+           ===================================================================== */
+        function renderSubjectView() {
+            // Render Subject Filter Pills
+            const pillsContainer = document.getElementById("subject-pills-container");
+            const allCount = LECTURES.length;
+            let pillsHTML = `
+                <button type="button" class="subject-pill ${state.subjectFilter === "ALL" ? "active" : ""}" data-subject="ALL">
+                    All Subjects <span class="pill-count">${allCount}</span>
+                </button>
+            `;
+            SUBJECTS.forEach(sub => {
+                const count = LECTURES.filter(l => l.subject === sub).length;
+                pillsHTML += `
+                    <button type="button" class="subject-pill ${state.subjectFilter === sub ? "active" : ""}" data-subject="${escapeHTML(sub)}">
+                        ${escapeHTML(sub)} <span class="pill-count">${count}</span>
+                    </button>
+                `;
+            });
+            pillsContainer.innerHTML = pillsHTML;
+
+            pillsContainer.querySelectorAll("[data-subject]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    state.subjectFilter = btn.dataset.subject;
+                    renderSubjectView();
+                });
+            });
+
+            // Filtered lectures list
+            const filtered = getFilteredSubjectLectures();
+            const grid = document.getElementById("subject-lectures-grid");
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="card empty-state" style="grid-column: 1 / -1;">No lectures match your filter. Try another subject or search keyword.</div>`;
+            } else {
+                grid.innerHTML = filtered.map(lec => {
+                    const done = state.completedIds.includes(lec.id);
+                    const playing = lec.id === state.subjectActiveId;
+                    return `
+                        <article class="card lecture-card ${playing ? "playing" : ""}">
+                            <div>
+                                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                                    <span class="tag tag-accent">${escapeHTML(lec.subject)}</span>
+                                    <span class="tag ${done ? "tag-success" : "tag-neutral"}">${done ? "✓ Completed" : escapeHTML(lec.duration)}</span>
+                                </div>
+                                <h3 class="lecture-card-title">${escapeHTML(lec.title)}</h3>
+                                <p class="lecture-card-notes">${escapeHTML(lec.notes)}</p>
+                            </div>
+                            <div class="lecture-card-footer">
+                                <span style="font-size: 0.78rem; color: var(--text-muted);">${escapeHTML(lec.duration)}</span>
+                                <button type="button" class="btn ${playing ? "btn-secondary" : "btn-primary"} btn-sm" data-watch-id="${lec.id}">
+                                    ${playing ? "Now Playing" : "Watch Lecture"}
+                                </button>
+                            </div>
+                        </article>
+                    `;
+                }).join("");
+
+                grid.querySelectorAll("[data-watch-id]").forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        state.subjectActiveId = btn.dataset.watchId;
+                        renderSubjectView();
+                        document.getElementById("subject-player-section").scrollIntoView({ behavior: "smooth", block: "start" });
+                    });
+                });
+            }
+
+            // Render Shared Player if a lecture is selected
+            const playerSection = document.getElementById("subject-player-section");
+            const activeIdx = filtered.findIndex(l => l.id === state.subjectActiveId);
+            const activeLecture = activeIdx > -1 ? filtered[activeIdx] : LECTURES.find(l => l.id === state.subjectActiveId);
+
+            if (!activeLecture) {
+                playerSection.classList.add("hidden");
+                document.getElementById("subject-vimeo-iframe").src = "";
+                return;
+            }
+
+            playerSection.classList.remove("hidden");
+            const iframe = document.getElementById("subject-vimeo-iframe");
+            const embedUrl = `https://player.vimeo.com/video/${activeLecture.vimeoId}?title=0&byline=0&portrait=0`;
+            if (iframe.src !== embedUrl) iframe.src = embedUrl;
+
+            document.getElementById("subject-active-subject").textContent = activeLecture.subject;
+            document.getElementById("subject-active-duration").textContent = activeLecture.duration;
+            document.getElementById("subject-active-counter").textContent = activeIdx > -1
+                ? `Lecture ${activeIdx + 1} of ${filtered.length} in current filter`
+                : "Selected Lecture";
+            document.getElementById("subject-active-title").textContent = activeLecture.title;
+            document.getElementById("subject-active-notes").textContent = activeLecture.notes;
+
+            const isDone = state.completedIds.includes(activeLecture.id);
+            const compBtn = document.getElementById("subject-complete-btn");
+            compBtn.textContent = isDone ? "✓ Completed" : "Mark as Completed";
+            compBtn.className = isDone ? "btn btn-success" : "btn btn-primary";
+
+            document.getElementById("subject-prev-btn").disabled = activeIdx <= 0;
+            document.getElementById("subject-next-btn").disabled = activeIdx === -1 || activeIdx >= filtered.length - 1;
+
+            // Pre-fill Quick Add Doubt
+            document.getElementById("subject-qd-subject").value = activeLecture.subject;
+            document.getElementById("subject-qd-lecture").value = activeLecture.title;
+        }
+
+        /* =====================================================================
+           8. MY DOUBTS HUB & DOCUMENT FILE EXPORT / AUTO-SYNC
+           ===================================================================== */
+        function addDoubt({ subject, lecture, timestamp, text }) {
+            const cleanText = text.trim();
+            if (!cleanText) return;
+
+            const newDoubt = {
+                id: "dbt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+                subject: subject || SUBJECTS[0],
+                lecture: (lecture || "").trim(),
+                timestamp: (timestamp || "").trim(),
+                text: cleanText,
+                solution: "",
+                status: "pending",
+                createdAt: new Date().toLocaleString("en-IN", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit"
+                })
+            };
+
+            state.doubts.unshift(newDoubt);
+            persistDoubtsAndSync("Doubt saved!");
+        }
+
+        function persistDoubtsAndSync(toastMsg) {
+            saveJSON(STORAGE_KEYS.doubts, state.doubts);
+            document.getElementById("nav-doubts-badge").textContent = state.doubts.length;
+            if (state.activeTab === "doubts") renderDoubtsView();
+            if (toastMsg) showToast(toastMsg);
+            if (state.linkedFileHandle) {
+                writeLinkedFile();
+            }
+        }
+
+        function renderDoubtsView() {
+            const q = state.doubtsSearch.trim().toLowerCase();
+            const filtered = state.doubts.filter(d => {
+                const matchSub = state.doubtsFilterSubject === "ALL" || d.subject === state.doubtsFilterSubject;
+                const matchStatus = state.doubtsFilterStatus === "ALL" || d.status === state.doubtsFilterStatus;
+                const matchSearch = !q ||
+                    d.text.toLowerCase().includes(q) ||
+                    (d.lecture && d.lecture.toLowerCase().includes(q)) ||
+                    (d.solution && d.solution.toLowerCase().includes(q)) ||
+                    d.subject.toLowerCase().includes(q);
+                return matchSub && matchStatus && matchSearch;
+            });
+
+            const container = document.getElementById("doubts-list-container");
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="card empty-state">
+                        <p style="margin: 0 0 6px; font-weight: 600; color: var(--text-primary);">No doubts found</p>
+                        <p style="margin: 0; font-size: 0.86rem;">Add a doubt from the form on the left or directly while watching any lecture.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(d => `
+                <article class="card doubt-card" data-doubt-id="${d.id}">
+                    <div class="doubt-card-top">
+                        <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
+                            <span class="tag tag-accent">${escapeHTML(d.subject)}</span>
+                            <span class="tag ${d.status === "resolved" ? "tag-success" : "tag-warning"}">
+                                ${d.status === "resolved" ? "✓ Resolved" : "Pending"}
+                            </span>
+                            ${d.timestamp ? `<span class="tag tag-neutral">@ ${escapeHTML(d.timestamp)}</span>` : ""}
+                        </div>
+                        <span style="font-size: 0.76rem; color: var(--text-muted);">${escapeHTML(d.createdAt)}</span>
+                    </div>
+
+                    ${d.lecture ? `<div style="font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Lecture: ${escapeHTML(d.lecture)}</div>` : ""}
+                    <p class="doubt-text">${escapeHTML(d.text)}</p>
+
+                    <div class="doubt-solution-box">
+                        <label class="form-label" for="sol-${d.id}">Solution / Revision Notes</label>
+                        <textarea id="sol-${d.id}" class="form-control doubt-solution-input" data-sol-id="${d.id}" placeholder="Add your solution or teacher's explanation here..." style="min-height: 60px;">${escapeHTML(d.solution)}</textarea>
+                    </div>
+
+                    <div class="doubt-actions">
+                        <button type="button" class="btn btn-secondary btn-sm" data-toggle-status="${d.id}">
+                            ${d.status === "resolved" ? "Mark as Pending" : "Mark as Resolved"}
+                        </button>
+                        <button type="button" class="btn btn-primary btn-sm" data-save-sol="${d.id}">Save Notes</button>
+                        <button type="button" class="btn btn-danger btn-sm" data-delete-doubt="${d.id}" style="margin-left: auto;">Delete</button>
+                    </div>
+                </article>
+            `).join("");
+
+            // Attach listeners for each doubt card
+            container.querySelectorAll("[data-toggle-status]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const doubt = state.doubts.find(d => d.id === btn.dataset.toggleStatus);
+                    if (!doubt) return;
+                    doubt.status = doubt.status === "resolved" ? "pending" : "resolved";
+                    persistDoubtsAndSync(`Marked as ${doubt.status}.`);
+                });
+            });
+
+            container.querySelectorAll("[data-save-sol]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const id = btn.dataset.saveSol;
+                    const doubt = state.doubts.find(d => d.id === id);
+                    const textarea = document.getElementById(`sol-${id}`);
+                    if (!doubt || !textarea) return;
+                    doubt.solution = textarea.value.trim();
+                    persistDoubtsAndSync("Solution notes saved.");
+                });
+            });
+
+            container.querySelectorAll("[data-delete-doubt]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    state.doubts = state.doubts.filter(d => d.id !== btn.dataset.deleteDoubt);
+                    persistDoubtsAndSync("Doubt deleted.");
+                });
+            });
+        }
+
+        /**
+         * Builds a nicely formatted Word-compatible HTML document (.doc)
+         * grouped by GATE ECE Subject.
+         */
+        function buildWordDocumentContent() {
+            const grouped = {};
+            state.doubts.forEach(d => {
+                if (!grouped[d.subject]) grouped[d.subject] = [];
+                grouped[d.subject].push(d);
+            });
+
+            const subjectsWithDoubts = Object.keys(grouped);
+            let sectionsHTML = "";
+
+            if (subjectsWithDoubts.length === 0) {
+                sectionsHTML = "<p>No doubts recorded yet.</p>";
+            } else {
+                subjectsWithDoubts.forEach(sub => {
+                    sectionsHTML += `<h2 style="color:#312e81; border-bottom:1px solid #cbd5e1; padding-bottom:4px; margin-top:24px;">${escapeHTML(sub)} (${grouped[sub].length})</h2>`;
+                    grouped[sub].forEach((d, idx) => {
+                        sectionsHTML += `
+                            <div style="margin:12px 0; padding:12px; border:1px solid #e2e8f0; background:#f8fafc;">
+                                <p style="margin:0 0 6px; font-size:11pt;">
+                                    <strong>#${idx + 1} [${d.status.toUpperCase()}]</strong>
+                                    ${d.lecture ? ` &mdash; ${escapeHTML(d.lecture)}` : ""}
+                                    ${d.timestamp ? ` (Timestamp: ${escapeHTML(d.timestamp)})` : ""}
+                                </p>
+                                <p style="margin:0 0 6px; font-size:9pt; color:#64748b;">Added: ${escapeHTML(d.createdAt)}</p>
+                                <p style="margin:0 0 8px; font-size:11pt;"><strong>Doubt:</strong> ${escapeHTML(d.text)}</p>
+                                <p style="margin:0; font-size:10.5pt; color:#065f46;"><strong>Solution / Notes:</strong> ${d.solution ? escapeHTML(d.solution) : "<em>Pending</em>"}</p>
+                            </div>
+                        `;
+                    });
+                });
+            }
+
+            return `
+                <html xmlns:o="urn:schemas-microsoft-com:office:office"
+                      xmlns:w="urn:schemas-microsoft-com:office:word"
+                      xmlns="http://www.w3.org/TR/REC-html40">
+                <head>
+                    <meta charset="utf-8">
+                    <title>GateEasy Doubts Document</title>
+                    <style>
+                        body { font-family: Calibri, Arial, sans-serif; color: #0f172a; line-height: 1.5; }
+                    </style>
+                </head>
+                <body>
+                    <h1 style="color:#4f46e5; margin-bottom:4px;">GateEasy — GATE ECE Doubts &amp; Revision Document</h1>
+                    <p style="color:#475569; margin-top:0;">Generated on: ${escapeHTML(new Date().toLocaleString("en-IN"))} | Total Doubts: ${state.doubts.length}</p>
+                    ${sectionsHTML}
+                </body>
+                </html>
+            `;
+        }
+
+        /**
+         * Builds a clean plain-text reference file (.txt) grouped by Subject.
+         */
+        function buildPlainTextContent() {
+            const lines = [
+                "============================================================",
+                "GateEasy — GATE ECE Doubts & Revision Reference",
+                `Generated: ${new Date().toLocaleString("en-IN")} | Total Doubts: ${state.doubts.length}`,
+                "============================================================",
+                ""
+            ];
+
+            if (state.doubts.length === 0) {
+                lines.push("No doubts recorded yet.");
+                return lines.join("\n");
+            }
+
+            const grouped = {};
+            state.doubts.forEach(d => {
+                if (!grouped[d.subject]) grouped[d.subject] = [];
+                grouped[d.subject].push(d);
+            });
+
+            Object.keys(grouped).forEach(sub => {
+                lines.push(`>>> ${sub.toUpperCase()} (${grouped[sub].length})`);
+                lines.push("------------------------------------------------------------");
+                grouped[sub].forEach((d, idx) => {
+                    lines.push(`${idx + 1}. [${d.status.toUpperCase()}] ${d.lecture ? d.lecture + " " : ""}${d.timestamp ? "(@ " + d.timestamp + ")" : ""}`);
+                    lines.push(`   Added   : ${d.createdAt}`);
+                    lines.push(`   Doubt   : ${d.text}`);
+                    lines.push(`   Solution: ${d.solution || "(Pending)"}`);
+                    lines.push("");
+                });
+            });
+
+            return lines.join("\n");
+        }
+
+        function triggerFileDownload(filename, content, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        async function linkLocalDocumentFile() {
+            if (!window.showSaveFilePicker) {
+                showToast("Auto-save file linking requires Chrome or Edge. Use Download (.doc / .txt) instead.");
+                return;
+            }
+            try {
+                const handle = await window.showSaveFilePicker({
+                    suggestedName: "GateEasy_Doubts.doc",
+                    types: [
+                        {
+                            description: "Word Document (.doc)",
+                            accept: { "application/msword": [".doc"] }
+                        },
+                        {
+                            description: "Plain Text File (.txt)",
+                            accept: { "text/plain": [".txt"] }
+                        }
+                    ]
+                });
+                state.linkedFileHandle = handle;
+                state.linkedFileType = handle.name.toLowerCase().endsWith(".txt") ? "txt" : "doc";
+                await writeLinkedFile();
+                const badge = document.getElementById("file-sync-badge");
+                badge.textContent = `Synced: ${handle.name}`;
+                badge.classList.remove("hidden");
+                showToast(`Linked to ${handle.name}. Future doubts will auto-save!`);
+            } catch (err) {
+                if (err.name !== "AbortError") {
+                    showToast("Could not link file. You can still use Download (.doc / .txt).");
+                }
+            }
+        }
+
+        async function writeLinkedFile() {
+            if (!state.linkedFileHandle) return;
+            try {
+                const writable = await state.linkedFileHandle.createWritable();
+                const content = state.linkedFileType === "txt"
+                    ? buildPlainTextContent()
+                    : buildWordDocumentContent();
+                await writable.write(content);
+                await writable.close();
+            } catch (err) {
+                console.warn("Auto-save write failed:", err);
+                showToast("Auto-save permission expired. Please re-link or download.");
+            }
+        }
+
+        /* =====================================================================
+           9. THEME & INITIALIZATION
+           ===================================================================== */
+        function applyTheme(theme) {
+            document.documentElement.setAttribute("data-theme", theme);
+            document.getElementById("icon-sun").classList.toggle("hidden", theme !== "dark");
+            document.getElementById("icon-moon").classList.toggle("hidden", theme === "dark");
+            try { localStorage.setItem(STORAGE_KEYS.theme, theme); } catch (e) {}
+        }
+
+        function initTheme() {
+            let saved = null;
+            try { saved = localStorage.getItem(STORAGE_KEYS.theme); } catch (e) {}
+            const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+            applyTheme(saved || (prefersDark ? "dark" : "light"));
+        }
+
+        function toggleCompleted(lectureId) {
+            const idx = state.completedIds.indexOf(lectureId);
+            if (idx > -1) {
+                state.completedIds.splice(idx, 1);
+            } else {
+                state.completedIds.push(lectureId);
+            }
+            saveJSON(STORAGE_KEYS.completed, state.completedIds);
+        }
+
+        function populateSubjectDropdowns() {
+            const manualSelect = document.getElementById("manual-doubt-subject");
+            const filterSelect = document.getElementById("doubts-filter-subject");
+
+            SUBJECTS.forEach(sub => {
+                const opt1 = document.createElement("option");
+                opt1.value = sub;
+                opt1.textContent = sub;
+                manualSelect.appendChild(opt1);
+
+                const opt2 = document.createElement("option");
+                opt2.value = sub;
+                opt2.textContent = sub;
+                filterSelect.appendChild(opt2);
+            });
+        }
+
+        function initApp() {
+            initTheme();
+            populateSubjectDropdowns();
+            document.getElementById("footer-year").textContent = new Date().getFullYear();
+
+            // Theme toggle
+            document.getElementById("theme-toggle-btn").addEventListener("click", () => {
+                const current = document.documentElement.getAttribute("data-theme");
+                applyTheme(current === "dark" ? "light" : "dark");
+            });
+
+            // Navigation tabs
+            document.querySelectorAll(".nav-tab").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    state.activeTab = btn.dataset.tab;
+                    renderApp();
+                });
+            });
+
+            // Lockout button to open My Doubts
+            document.getElementById("lockout-open-doubts-btn").addEventListener("click", () => {
+                state.activeTab = "doubts";
+                renderApp();
+            });
+
+            // Date Preview buttons
+            document.querySelectorAll(".preview-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    state.previewMode = btn.dataset.preview;
+                    renderApp();
+                });
+            });
+
+            // Today's Classes controls
+            document.getElementById("today-complete-btn").addEventListener("click", () => {
+                const list = getTodayLectures();
+                const current = list[state.todayActiveIndex];
+                if (!current) return;
+                toggleCompleted(current.id);
+                renderTodayView();
+            });
+
+            document.getElementById("today-prev-btn").addEventListener("click", () => {
+                if (state.todayActiveIndex > 0) {
+                    state.todayActiveIndex -= 1;
+                    renderTodayView();
+                }
+            });
+
+            document.getElementById("today-next-btn").addEventListener("click", () => {
+                const list = getTodayLectures();
+                if (state.todayActiveIndex < list.length - 1) {
+                    state.todayActiveIndex += 1;
+                    renderTodayView();
+                }
+            });
+
+            document.getElementById("today-reset-progress-btn").addEventListener("click", () => {
+                const todayIds = new Set(getTodayLectures().map(l => l.id));
+                state.completedIds = state.completedIds.filter(id => !todayIds.has(id));
+                saveJSON(STORAGE_KEYS.completed, state.completedIds);
+                renderTodayView();
+                showToast("Today's progress reset.");
+            });
+
+            document.getElementById("today-quick-doubt-form").addEventListener("submit", e => {
+                e.preventDefault();
+                addDoubt({
+                    subject: document.getElementById("today-qd-subject").value,
+                    lecture: document.getElementById("today-qd-lecture").value,
+                    timestamp: document.getElementById("today-qd-time").value,
+                    text: document.getElementById("today-qd-text").value
+                });
+                document.getElementById("today-qd-time").value = "";
+                document.getElementById("today-qd-text").value = "";
+            });
+
+            // Subject-Wise controls
+            document.getElementById("subject-search-input").addEventListener("input", e => {
+                state.subjectSearch = e.target.value;
+                renderSubjectView();
+            });
+
+            document.getElementById("subject-complete-btn").addEventListener("click", () => {
+                if (!state.subjectActiveId) return;
+                toggleCompleted(state.subjectActiveId);
+                renderSubjectView();
+            });
+
+            document.getElementById("subject-prev-btn").addEventListener("click", () => {
+                const filtered = getFilteredSubjectLectures();
+                const idx = filtered.findIndex(l => l.id === state.subjectActiveId);
+                if (idx > 0) {
+                    state.subjectActiveId = filtered[idx - 1].id;
+                    renderSubjectView();
+                }
+            });
+
+            document.getElementById("subject-next-btn").addEventListener("click", () => {
+                const filtered = getFilteredSubjectLectures();
+                const idx = filtered.findIndex(l => l.id === state.subjectActiveId);
+                if (idx > -1 && idx < filtered.length - 1) {
+                    state.subjectActiveId = filtered[idx + 1].id;
+                    renderSubjectView();
+                }
+            });
+
+            document.getElementById("subject-quick-doubt-form").addEventListener("submit", e => {
+                e.preventDefault();
+                addDoubt({
+                    subject: document.getElementById("subject-qd-subject").value,
+                    lecture: document.getElementById("subject-qd-lecture").value,
+                    timestamp: document.getElementById("subject-qd-time").value,
+                    text: document.getElementById("subject-qd-text").value
+                });
+                document.getElementById("subject-qd-time").value = "";
+                document.getElementById("subject-qd-text").value = "";
+            });
+
+            // My Doubts controls
+            document.getElementById("manual-doubt-form").addEventListener("submit", e => {
+                e.preventDefault();
+                addDoubt({
+                    subject: document.getElementById("manual-doubt-subject").value,
+                    lecture: document.getElementById("manual-doubt-lecture").value,
+                    timestamp: document.getElementById("manual-doubt-time").value,
+                    text: document.getElementById("manual-doubt-text").value
+                });
+                document.getElementById("manual-doubt-lecture").value = "";
+                document.getElementById("manual-doubt-time").value = "";
+                document.getElementById("manual-doubt-text").value = "";
+            });
+
+            document.getElementById("doubts-search-input").addEventListener("input", e => {
+                state.doubtsSearch = e.target.value;
+                renderDoubtsView();
+            });
+
+            document.getElementById("doubts-filter-subject").addEventListener("change", e => {
+                state.doubtsFilterSubject = e.target.value;
+                renderDoubtsView();
+            });
+
+            document.getElementById("doubts-filter-status").addEventListener("change", e => {
+                state.doubtsFilterStatus = e.target.value;
+                renderDoubtsView();
+            });
+
+            document.getElementById("download-doc-btn").addEventListener("click", () => {
+                triggerFileDownload("GateEasy_Doubts.doc", buildWordDocumentContent(), "application/msword");
+                showToast("Downloaded GateEasy_Doubts.doc");
+            });
+
+            document.getElementById("download-txt-btn").addEventListener("click", () => {
+                triggerFileDownload("GateEasy_Doubts.txt", buildPlainTextContent(), "text/plain;charset=utf-8");
+                showToast("Downloaded GateEasy_Doubts.txt");
+            });
+
+            document.getElementById("link-file-btn").addEventListener("click", linkLocalDocumentFile);
+
+            // Initial render
+            renderApp();
+        }
+
+        document.addEventListener("DOMContentLoaded", initApp);
+    </script>
+</body>
+</html>
